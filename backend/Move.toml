@@ -1,0 +1,12 @@
+[package]
+name = "LandeedRegistry"
+version = "1.0.0"
+authors = []
+
+[addresses]
+LandeedRegistry = "0xb9ea7b68123bb9acea1c54b58be4b6a70a6d4037fa40bb50644128cca28b1b1a"
+
+[dependencies.AptosFramework]
+git = "https://github.com/aptos-labs/aptos-core.git"
+rev = "mainnet"
+subdir = "aptos-move/framework/aptos-framework"

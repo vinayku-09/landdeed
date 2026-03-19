@@ -10,6 +10,7 @@ import { Header } from "./components/layout/Header";
 import { AdminTable } from "./components/admin/AdminTable";
 import { LandMap } from "./components/map/LandMap";
 import { ClaimProperty } from "./components/property/ClaimProperty";
+import { MyProperties } from "./components/property/MyProperties"; // 🟢 ADDED IMPORT
 import { LoginModal } from "./components/auth/LoginModal";
 import { RegisterModal } from "./components/auth/RegisterModal";
 import { PricePredictor } from "./components/predict/PricePredictor";
@@ -198,9 +199,13 @@ function App() {
                           <h2 className="text-3xl font-black tracking-tighter">Register New Land</h2>
                         </div>
                       </div>
-                      <div className="bg-white p-8 rounded-[3rem] shadow-xl border border-slate-100 ring-1 ring-slate-200/10">
-                        <ClaimProperty userId={user.id} onClaimSuccess={(id) => setSelectedPropertyId(id)} />
-                      </div>
+                      
+                      {/* 🟢 CLAIM PROPERTY CARD 🟢 */}
+                      <ClaimProperty />
+                      
+                      {/* 🟢 MY PROPERTIES LIST GOES HERE 🟢 */}
+                      <MyProperties />
+                      
                     </div>
                   )}
                 </div>

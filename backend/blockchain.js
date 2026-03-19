@@ -1,44 +1,48 @@
-// blockchain.js
-const { Web3 } = require('web3');
+require('dotenv').config();
+const { AptosAccount, AptosClient, HexString } = require("aptos");
 
-// 1. Connect to your running Ganache
-const w3 = new Web3('http://127.0.0.1:8545');
+// 1. Setup Aptos Connection
+const NODE_URL = "https://fullnode.testnet.aptoslabs.com";
+const client = new AptosClient(NODE_URL);
 
-// 2. Your Ganache Account details
-const ADMIN_ADDRESS = "0x7c70672dd748b0A0505a07945475a5540EA950a7";
-const PRIVATE_KEY = "0xe82b45aad7a105474eaac5902dab953a853d9991d7b338cb870894a0d331b96c";
+// 2. Setup Admin Account (Your Petra Wallet)
+const privateKeyHex = process.env.PETRA_PRIVATE_KEY;
+const adminAccount = new AptosAccount(new HexString(privateKeyHex).toUint8Array());
 
-async function anchorToBlockchain(propertyId, ownerAadharHash) {
+// 3. Your Contract Details (From your Move.toml)
+const CONTRACT_ADDRESS = "0xb9ea7b68123bb9acea1c54b58be4b6a70a6d4037fa40bb50644128cca28b1b1a";
+const MODULE_NAME = "Registry";
+const FUNCTION_NAME = "register_property";
+
+async function anchorToBlockchain(propertyId, ownerAadhar, documentUrl = "N/A") {
     try {
-        // Get the current nonce
-        const nonce = await w3.eth.getTransactionCount(ADMIN_ADDRESS);
+        console.log(`🔗 Anchoring Property ${propertyId} to Smart Contract...`);
 
-        // Prepare the transaction data
-        const landData = `PROP_ID:${propertyId}|AADHAR_HASH:${ownerAadharHash}`;
-        const encodedData = w3.utils.utf8ToHex(landData);
-
-        const tx = {
-            from: ADMIN_ADDRESS,
-            to: ADMIN_ADDRESS,
-            value: w3.utils.toWei('0', 'ether'),
-            gas: 2000000,
-            gasPrice: w3.utils.toWei('50', 'gwei'),
-            data: encodedData,
-            nonce: nonce,
-            chainId: 1337 // Standard Ganache Chain ID
+        // Create the transaction payload calling your MOVE function
+        const payload = {
+            type: "entry_function_payload",
+            function: `${CONTRACT_ADDRESS}::${MODULE_NAME}::${FUNCTION_NAME}`,
+            type_arguments: [],
+            arguments: [
+                propertyId,    // property_id: String
+                ownerAadhar,   // owner_aadhar: String
+                documentUrl    // document_url: String
+            ],
         };
 
-        // Sign the transaction
-        const signedTx = await w3.eth.accounts.signTransaction(tx, PRIVATE_KEY);
+        // Generate, sign, and submit the transaction
+        const txnRequest = await client.generateTransaction(adminAccount.address(), payload);
+        const signedTxn = await client.signTransaction(adminAccount, txnRequest);
+        const transactionRes = await client.submitTransaction(signedTxn);
 
-        // Send the raw transaction
-        const receipt = await w3.eth.sendSignedTransaction(signedTx.rawTransaction);
+        // Wait for the blockchain to confirm
+        await client.waitForTransaction(transactionRes.hash);
+
+        console.log(`✅ SUCCESS! Transaction Hash: ${transactionRes.hash}`);
+        return transactionRes.hash;
         
-        console.log(`✅ Successfully Anchored! Block: ${receipt.blockNumber}`);
-        return w3.utils.bytesToHex(receipt.transactionHash);
-
     } catch (error) {
-        console.error(`❌ Blockchain Error:`, error);
+        console.error("❌ Blockchain Error:", error);
         return null;
     }
 }
