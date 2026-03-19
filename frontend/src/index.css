@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply font-sans antialiased;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Custom Popup Styling to match Shadcn */
+.leaflet-popup-content-wrapper {
+  @apply !rounded-2xl !bg-white/90 !backdrop-blur-md !shadow-2xl !border !border-white/50;
+}
+.leaflet-popup-tip {
+  @apply !bg-white/90;
+}
